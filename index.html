@@ -1,1 +1,211 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ဦးမင်းဇော်ဦး ဆောက်လုပ်ရေးနှင့် အတွင်းပိုင်းအလှဆင်လုပ်ငန်း</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f3f4f6; color: #1f2937; padding-bottom: 40px; }
+    header { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; padding: 18px 16px; text-align: center; }
+    header h1 { margin: 0; font-size: 18px; }
+    header p { margin: 4px 0 0; font-size: 13px; opacity: 0.9; }
+    .tabs { display: flex; background: #fff; border-bottom: 1px solid #e5e7eb; position: sticky; top: 0; z-index: 10; }
+    .tab { flex: 1; padding: 12px 6px; text-align: center; font-size: 13px; font-weight: 600; border: none; background: none; color: #6b7280; cursor: pointer; border-bottom: 3px solid transparent; }
+    .tab.active { color: #1d4ed8; border-bottom-color: #1d4ed8; background: #eff6ff; }
+    .container { max-width: 600px; margin: 14px auto; padding: 0 12px; }
+    .card { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 14px; }
+    .card h2 { margin: 0 0 12px; font-size: 16px; color: #1e3a8a; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; color: #374151; }
+    input, select, textarea { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; }
+    .row { display: flex; gap: 10px; }
+    .row > div { flex: 1; }
+    .summary-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 12px; margin-top: 12px; font-size: 14px; }
+    .summary-box div { display: flex; justify-content: space-between; margin: 4px 0; }
+    .summary-box .total { font-weight: 700; font-size: 16px; color: #1e3a8a; border-top: 1px dashed #93c5fd; padding-top: 6px; margin-top: 6px; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 14px; color: #fff; background: #2563eb; }
+    .btn:active { background: #1d4ed8; }
+    .btn-green { background: #059669; }
+    .hidden { display: none; }
+    .status { margin-top: 10px; padding: 10px; border-radius: 8px; font-size: 13px; text-align: center; display: none; }
+    .status.ok { display: block; background: #d1fae5; color: #065f46; }
+    .status.err { display: block; background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ဦးမင်းဇော်ဦး</h1>
+    <p>ဆောက်လုပ်ရေးနှင့် အတွင်းပိုင်းအလှဆင်လုပ်ငန်း</p>
+  </header>
 
+  <div class="tabs">
+    <button class="tab active" onclick="showTab(0)">၁။ ခန့်မှန်းစရိတ်</button>
+    <button class="tab" onclick="showTab(1)">၂။ ပရောဂျက်မှတ်တမ်း</button>
+    <button class="tab" onclick="showTab(2)">၃။ Google Sheets</button>
+  </div>
+
+  <div class="container">
+    <!-- Tab 1: Estimate -->
+    <div id="tab0" class="card">
+      <h2>ခန့်မှန်းကုန်ကျစရိတ် တွက်ချက်ရန်</h2>
+      <label>လုပ်ငန်းအမျိုးအစား</label>
+      <select id="estType">
+        <option value="ဆေးသုတ်ခြင်း">ဆေးသုတ်ခြင်း</option>
+        <option value="ပုံဆင်ခြင်း">ပုံဆင်ခြင်း</option>
+        <option value="ပရိဘောဂလုပ်ငန်း">ပရိဘောဂလုပ်ငန်း</option>
+        <option value="ပါကေးခင်းခြင်း">ပါကေးခင်းခြင်း</option>
+        <option value="အထွေထွေဆောက်လုပ်ရေး">အထွေထွေဆောက်လုပ်ရေး</option>
+      </select>
+      <label>ခေါင်းစဉ် / အသေးစိတ်ဖော်ပြချက်</label>
+      <input type="text" id="estTitle" placeholder="ဥပမာ - အိမ်ရှေ့ခန်း ပါကေးခင်းခြင်း" />
+      <div class="row">
+        <div>
+          <label>အရေအတွက် / ဧရိယာ</label>
+          <input type="number" id="estQty" value="1" oninput="calcEst()" />
+        </div>
+        <div>
+          <label>ပစ္စည်းဖိုး (ကျပ်)</label>
+          <input type="number" id="estMat" value="0" oninput="calcEst()" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>လက်ခ (ကျပ်)</label>
+          <input type="number" id="estLab" value="0" oninput="calcEst()" />
+        </div>
+        <div>
+          <label>အခွန် / အခြား (%)</label>
+          <input type="number" id="estTax" value="0" oninput="calcEst()" />
+        </div>
+      </div>
+      <div class="summary-box">
+        <div><span>ပစ္စည်း + လက်ခ စုစုပေါင်း:</span><span id="subTotal">0 ကျပ်</span></div>
+        <div><span>အခွန် / အခြားစရိတ်:</span><span id="taxAmt">0 ကျပ်</span></div>
+        <div class="total"><span>စုစုပေါင်း ကျသင့်ငွေ:</span><span id="grandTotal">0 ကျပ်</span></div>
+      </div>
+      <button class="btn" onclick="saveEstimate()">Google Sheet သို့ သိမ်းဆည်းမည်</button>
+      <div id="estStatus" class="status"></div>
+    </div>
+
+    <!-- Tab 2: Project -->
+    <div id="tab1" class="card hidden">
+      <h2>ပရောဂျက်နှင့် လုပ်သားမှတ်တမ်း</h2>
+      <label>ပရောဂျက်အမည် / အိမ်ရှင်အမည်</label>
+      <input type="text" id="projName" placeholder="ဥပမာ - ဦးအောင် နေအိမ်ပြင်ဆင်မှု" />
+      <label>လိပ်စာ / နေရာ</label>
+      <input type="text" id="projLoc" placeholder="ဥပမာ - ဇမ္ဗူသီရိ၊ နေပြည်တော်" />
+      <div class="row">
+        <div>
+          <label>စတင်သည့်ရက်</label>
+          <input type="date" id="projDate" />
+        </div>
+        <div>
+          <label>လုပ်သားဦးရေ</label>
+          <input type="number" id="projWorkers" value="1" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>စရန်ငွေ / ရငွေ (ကျပ်)</label>
+          <input type="number" id="projDeposit" value="0" />
+        </div>
+        <div>
+          <label>နေ့စားရှင်းငွေ (ကျပ်)</label>
+          <input type="number" id="projWage" value="0" />
+        </div>
+      </div>
+      <label>မှတ်ချက်</label>
+      <textarea id="projNote" rows="2" placeholder="လုပ်ငန်းတိုးတက်မှု မှတ်ချက်..."></textarea>
+      <button class="btn btn-green" onclick="saveProject()">ပရောဂျက်မှတ်တမ်း သိမ်းဆည်းမည်</button>
+      <div id="projStatus" class="status"></div>
+    </div>
+
+    <!-- Tab 3: Settings -->
+    <div id="tab2" class="card hidden">
+      <h2>Google Sheets နှင့် လုပ်ငန်းချိတ်ဆက်ရန်</h2>
+      <label>လုပ်ငန်းအမည်</label>
+      <input type="text" id="bizName" value="ဦးမင်းဇော်ဦး ဆောက်လုပ်ရေး" />
+      <label>ဆက်သွယ်ရန် ဖုန်းနံပါတ်</label>
+      <input type="text" id="bizPhone" placeholder="09-xxxxxxxxx" />
+      <label>Google Apps Script Web App URL</label>
+      <input type="url" id="scriptUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+      <button class="btn" onclick="saveSettings()">အချက်အလက် သိမ်းဆည်းမည်</button>
+      <div id="setStatus" class="status"></div>
+    </div>
+  </div>
+
+  <script>
+    function showTab(idx) {
+      document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+      [0, 1, 2].forEach(i => document.getElementById('tab' + i).classList.toggle('hidden', i !== idx));
+    }
+    function calcEst() {
+      const mat = Number(document.getElementById('estMat').value) || 0;
+      const lab = Number(document.getElementById('estLab').value) || 0;
+      const taxP = Number(document.getElementById('estTax').value) || 0;
+      const sub = mat + lab;
+      const tax = Math.round(sub * (taxP / 100));
+      document.getElementById('subTotal').innerText = sub.toLocaleString() + ' ကျပ်';
+      document.getElementById('taxAmt').innerText = tax.toLocaleString() + ' ကျပ်';
+      document.getElementById('grandTotal').innerText = (sub + tax).toLocaleString() + ' ကျပ်';
+      return { sub, tax, total: sub + tax };
+    }
+    function showMsg(id, msg, ok) {
+      const el = document.getElementById(id);
+      el.className = 'status ' + (ok ? 'ok' : 'err');
+      el.innerText = msg;
+    }
+    function saveSettings() {
+      localStorage.setItem('bizName', document.getElementById('bizName').value);
+      localStorage.setItem('bizPhone', document.getElementById('bizPhone').value);
+      localStorage.setItem('scriptUrl', document.getElementById('scriptUrl').value.trim());
+      showMsg('setStatus', 'ချိတ်ဆက်မှု အချက်အလက်များ သိမ်းဆည်းပြီးပါပြီ။', true);
+    }
+    window.onload = () => {
+      if (localStorage.getItem('bizName')) document.getElementById('bizName').value = localStorage.getItem('bizName');
+      if (localStorage.getItem('bizPhone')) document.getElementById('bizPhone').value = localStorage.getItem('bizPhone');
+      if (localStorage.getItem('scriptUrl')) document.getElementById('scriptUrl').value = localStorage.getItem('scriptUrl');
+    };
+    async function postToSheet(payload, statusId) {
+      const url = localStorage.getItem('scriptUrl');
+      if (!url) { showMsg(statusId, 'Tab ၃ တွင် Apps Script URL အရင်ထည့်ပါ။', false); return; }
+      showMsg(statusId, 'Google Sheet သို့ ပို့နေပါသည်...', true);
+      try {
+        await fetch(url, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) });
+        showMsg(statusId, 'Google Sheet ထဲသို့ အောင်မြင်စွာ သိမ်းဆည်းပြီးပါပြီ။', true);
+      } catch (e) {
+        showMsg(statusId, 'ချိတ်ဆက်မှု အဆင်မပြေပါ: ' + e.message, false);
+      }
+    }
+    function saveEstimate() {
+      const c = calcEst();
+      postToSheet({
+        action: 'save_estimate',
+        company: localStorage.getItem('bizName') || '',
+        contact: localStorage.getItem('bizPhone') || '',
+        type: document.getElementById('estType').value,
+        title: document.getElementById('estTitle').value,
+        qty: document.getElementById('estQty').value,
+        material: document.getElementById('estMat').value,
+        labor: document.getElementById('estLab').value,
+        tax: c.tax,
+        total: c.total
+      }, 'estStatus');
+    }
+    function saveProject() {
+      postToSheet({
+        action: 'save_project',
+        company: localStorage.getItem('bizName') || '',
+        project: document.getElementById('projName').value,
+        location: document.getElementById('projLoc').value,
+        date: document.getElementById('projDate').value,
+        workers: document.getElementById('projWorkers').value,
+        deposit: document.getElementById('projDeposit').value,
+        wage: document.getElementById('projWage').value,
+        note: document.getElementById('projNote').value
+      }, 'projStatus');
+    }
+  </script>
+</body>
+  </html>
+               
